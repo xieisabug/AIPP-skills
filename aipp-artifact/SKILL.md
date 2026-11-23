@@ -1,5 +1,5 @@
 ---
-name: AIPP Artifact
+name: aipp-artifact
 description: AIPP Artifact 工作流助手技能，指导通过文件工作区和显式发布机制稳定产出 Artifact，避免依赖消息代码块推断。适用于需要生成、更新、管理多文件 Artifact 的场景。
 license: Complete terms in LICENSE.txt
 ---

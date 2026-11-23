@@ -1,5 +1,5 @@
 ---
-name: AIPP Database
+name: aipp-database
 description: AIPP（也就是当前程序）的数据库介绍，能够直接对程序的各种数据进行修改和维护。
 version: 1.0.0
 author: Xieisabug
