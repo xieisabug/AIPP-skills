@@ -27,7 +27,7 @@
 |---|---|---|---|---|---|---|
 | `assistant.list` | 列出全部助手（ID、名称、简介、类型） | — | 0 | 免审 | — | — |
 | `assistant.get` | 读取助手详情：提示词、模型绑定（`models[].id` 就是 `assistant_model_id`）、`model_configs` | `assistant_id` | 0 | 免审 | — | — |
-| `assistant.create` | 新建助手 | `name`（必填）、`description`、`assistant_type`、`prompt`、`provider_id` + `model_code`（两个一起给）、`alias` | 1 | 免审 | ✓ | ✗ |
+| `assistant.create` | 新建助手 | `name`（必填）、`description`、`assistant_type`、`prompt`、`provider_id` + `model_code`（两个一起给）、`alias` | 1 | 免审 | ✓ | ✓（尚无对话/定时任务/排队消息时） |
 | `assistant.update` | 只修改提交了的基础资料字段 | `assistant_id`，以及 `name` / `description` / `assistant_type` / `prompt` / `provider_id` + `model_code` / `alias` | 2 | 模型 | ✓ | ✗ |
 | `assistant.copy` | 复制助手的全部配置（模型参数、MCP、Skills、工作区、提示词参数），可以同时覆盖基础资料。不复制聊天、记忆和进行中的工作 | `assistant_id`（来源助手），可选覆盖字段同 `update` | 2 | 模型 | ✓ | ✗ |
 | `assistant.update_prompt` | 修改系统提示词 | `assistant_id`、`prompt` | 2 | 模型 | ✓ | ✓ |
@@ -43,7 +43,7 @@
 | `assistant.update_skill_config` | 启用或停用某个 Skill，可设置优先级（不传则保留原值） | `assistant_id`、`skill_identifier`（例如 `agents:managing-aipp-data`）、`is_enabled`、`priority` | 2 | 模型 | ✓ | ✓ |
 | `assistant.workspace` | 管理工作区：`list` 查询，`add` 登记已被信任范围覆盖的目录，`remove` 按 `workspace_id` 撤销，`set_directory` 设置 Agent 工作目录 | `assistant_id`、`action`、`path`、`workspace_id` | 2 | 模型 | ✓ | ✗ |
 | `assistant.grant_workspace` | 新增一个持久的可信目录（目录不在已有信任范围内时用这个） | `assistant_id`、`path`（绝对路径，目录必须存在） | 3 | **批准** | ✓ | ✗ |
-| `assistant.reset_conversation` | 为助手重开新会话。联系人重开私聊，总管家重开主会话。旧会话归档后仍能检索，长期记忆保留；会停止旧私聊里进行中的工作，并清空排队消息 | `assistant_id` | 2 | 模型 | ✓ | ✗ |
+| `assistant.reset_conversation` | 为助手重开新会话。联系人重开私聊，总管家重开主会话。旧会话归档后仍能检索，长期记忆保留；会停止旧私聊里进行中的工作并清空排队消息（在旧私聊内重开自己时不会打断当前回合） | `assistant_id` | 2 | 免审 | ✓ | ✗ |
 
 说明：
 
@@ -70,11 +70,12 @@
 | `conversation.group_get` | 查看某个群的名称和成员 | `group_id` | 0 | 模型 | — | — |
 | `conversation.group_create` | 创建命名群 | `name`、`assistant_ids`（正整数数组）、`include_chief`（是否拉总管家进群，默认 false） | 2 | 模型 | **不支持** | ✗ |
 | `conversation.group_rename` | 修改群名，成员、历史、执行上下文和群记忆都保留 | `group_id`、`name` | 2 | 模型 | ✓ | ✗ |
+| `conversation.group_reset_member` | 重开群聊中指定成员的执行上下文。群公开聊天记录、该成员的历史回复和群记忆均保留；会停止该成员在群里进行中的回复，不能在当前群回复回合中重开自己 | `group_id`、`assistant_id` | 2 | 免审 | ✓ | ✗ |
 
 说明：
 
 - **`conversation_kind` 的常用值**：`normal`、`butler_main`、`butler_contact`、`butler_contact_archive`、`butler_task`、`butler_group`、`scheduled_run`。
-- **不要用 `conversation.delete` 来换新上下文。** 想让某个助手从新上下文开始，用 `assistant.reset_conversation`。
+- **不要用 `conversation.delete` 来换新上下文。** 想让某个助手从新上下文开始，私聊/总管家主会话用 `assistant.reset_conversation`，群内成员用 `conversation.group_reset_member`。
 - **群聊目前没有加人、踢人或删群的动作。** 需要时请用户在群聊信息面板里操作。
 
 ## llm.* 模型提供商与模型

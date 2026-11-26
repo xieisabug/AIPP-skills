@@ -3,7 +3,7 @@ name: running-aipp-butler
 description: 管家模式下用 SuperAdmin 工具（superadmin_catalog/inspect/execute/batch/undo/audit_query）和 schedule_task 运营 AIPP：新建、复制助手，修改提示词，换模型、修模型参数，配 MCP、绑 Skill，授权工作区，放宽 Agent 权限，新增模型提供商和 MCP 服务，建群、改群名，重开会话，创建、修改、立即运行、删除定时任务，查询审计、撤销误操作。总管家、联系人、群成员或管家任务需要查看或修改 AIPP 配置时使用。
 metadata:
   author: Xieisabug
-  version: "2.0.0"
+  version: "2.1.0"
   aipp-version: "1.6.6"
 ---
 
@@ -25,7 +25,7 @@ metadata:
 
 | 工具 | 什么时候用 | 参数要点 |
 |---|---|---|
-| `superadmin_catalog` | 不知道有哪些动作，或想按关键词找动作 | `query`、`domain`（assistant / conversation / llm / mcp / task / schedule）、`tag`（read / write 等）、`risk_level`（0–3）、`limit`（默认 20，最多 100）、`cursor` |
+| `superadmin_catalog` | 不知道有哪些动作，或想按关键词找动作 | `query`（支持空格分隔多词）、`domain`（assistant / conversation / llm / mcp / task / schedule）、`tag`（read / write / reset / context 等）、`risk_level`（0–3）、`limit`（默认 20，最多 100）、`cursor` |
 | `superadmin_inspect` | 调用前确认参数结构、风险、是否要批准、能否预览 | `action_id` |
 | `superadmin_execute` | 执行单个动作 | `action_id`、`args`（对象）、`dry_run`、`reason`（写进审计） |
 | `superadmin_batch` | 按顺序执行多个动作 | `actions: [{action_id, args, reason}]`、`dry_run`、`stop_on_error`（默认 true）。后一步不能引用前一步的结果，需要上一步返回的 ID 时要分开调用 |
@@ -53,7 +53,7 @@ ID 一律从 list 或 get 的结果里取，不要猜。助手重名、群重名
 
 | 情况 | 涉及的动作 | 结果 |
 |---|---|---|
-| 免审核 | 大部分 list / get，加上 `assistant.create`、`conversation.create`、`llm.add_model`、`task.*` | 直接执行 |
+| 免审核 | 大部分 list / get，加上 `assistant.create`、`assistant.reset_conversation`、`conversation.create`、`conversation.group_reset_member`、`llm.add_model`、`task.*` | 直接执行 |
 | 模型审核 | 其余写动作，也包括 `assistant.get_channel_config`、`conversation.group_list` 这类不在免审名单里的只读动作 | 审核模型对照用户意图判断，通过才执行 |
 | 用户批准 | `assistant.patch_agent_permissions`、`assistant.grant_workspace`、`schedule.delete`、`conversation.delete` | 先过模型审核，再弹出批准卡，用户亲自点允许才执行 |
 
@@ -84,7 +84,7 @@ ID 一律从 list 或 get 的结果里取，不要猜。助手重名、群重名
 - **`conversation.delete` 是永久删除**，不可撤销，每次都要用户批准；开启同步时其他设备也会删除。
   - 只在用户明确要求删除某个具体会话时才用。
   - 只能删除普通会话、管家任务会话和已归档的私聊。总管家主会话、助手当前私聊、群和群成员会话、定时任务运行会话都会被拒绝，也不能删除正在执行这次操作的会话。
-  - 用户只是想换个新上下文，就用 `assistant.reset_conversation`，它会归档旧私聊，长期记忆保留。
+  - 用户只是想换个新上下文，私聊或总管家主会话用 `assistant.reset_conversation`（归档旧私聊，长期记忆保留），群内某位成员用 `conversation.group_reset_member`（保留群消息和群记忆）。
 - **派独立任务**用总管家主会话的 `spawn_task_conversation`，请其他助手协作用 `message_bot`；SuperAdmin 的 `task.*` 只有查看和取消。
 - **密钥不经过 SuperAdmin。**
   - `llm.*` 不读也不写 API Key。新增提供商后，请用户在「设置 → 模型」里填写 Key，或者从保险箱选择。
@@ -105,7 +105,7 @@ ID 一律从 list 或 get 的结果里取，不要猜。助手重名、群重名
 - 给助手增加可信工作区；放宽 Agent 权限
 - 新增模型提供商并同步模型列表；新增或启停 MCP 服务
 - 建群、改群名、查群成员
-- 为某个助手重开私聊，或重开总管家主会话
+- 为某个助手重开私聊、总管家主会话，或群聊成员的执行上下文
 - 定时任务：创建、修改时间或指令、暂停、立即运行、删除、查运行记录
 - 查找并撤销误操作
 
