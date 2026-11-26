@@ -1,9 +1,9 @@
 ---
 name: building-aipp-artifacts
-description: 在 AIPP 里制作并发布 Artifact（可在侧栏和独立窗口预览的单文件小工具、页面、React/Vue 组件、Mermaid/draw.io 图表），用 get_artifact_workspace 写文件、show_artifact 发布、capture_artifact_screenshot 自检，并可绑定数据库和助手让工具保存数据、调用 AI。当用户要做可反复使用的小工具、交互页面、图表或流程图，或需要在 show_artifact、preview_code、preview_file、present_choices 之间选择展示方式时使用。Triggers: artifact, show_artifact, mini app, dashboard, diagram, 小工具, 制品.
+description: "在 AIPP 里制作并发布 Artifact（可在侧栏和独立窗口预览的单文件小工具、页面、React/Vue 组件、Mermaid/draw.io 图表），用 get_artifact_workspace 写文件、show_artifact 发布、capture_artifact_screenshot 自检，并可绑定数据库和助手让工具保存数据、调用 AI。当用户要做可反复使用的小工具、交互页面、图表或流程图，或需要在 show_artifact、preview_code、preview_file、present_choices 之间选择展示方式时使用。Triggers: artifact, show_artifact, mini app, dashboard, diagram, 小工具, 制品."
 metadata:
   author: Xieisabug
-  version: "2.0.0"
+  version: "2.0.1"
   aipp-version: "1.6.6"
 ---
 

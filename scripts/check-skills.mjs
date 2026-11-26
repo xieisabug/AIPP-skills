@@ -13,7 +13,7 @@ const MAX_FILE_BYTES = 1024 * 1024; // load_skill refuses larger files
 const errors = [];
 const warnings = [];
 
-function frontmatter(text) {
+function frontmatter(text, dir) {
   const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/);
   if (lines[0] !== "---") return null;
   const end = lines.indexOf("---", 1);
@@ -25,6 +25,10 @@ function frontmatter(text) {
     const nested = /^\s{2,}([\w-]+):\s*(.*)$/.exec(line);
     const top = /^([\w-]+):\s*(.*)$/.exec(line);
     const unquote = (v) => v.replace(/^(["'])(.*)\1$/, "$2");
+    const field = top ?? nested;
+    if (field && !/^["']/.test(field[2]) && /:(?:\s|$)/.test(field[2])) {
+      errors.push(`${dir}: quote the YAML value for ${field[1]} when it contains a mapping separator`);
+    }
     if (top) {
       parent = top[2] === "" ? top[1] : null;
       data[top[1]] = top[2] === "" ? {} : unquote(top[2]);
@@ -56,7 +60,7 @@ for (const dir of skillDirs) {
   const base = join(root, dir);
   const at = (msg) => `${dir}: ${msg}`;
   const text = readFileSync(join(base, "SKILL.md"), "utf8");
-  const fm = frontmatter(text);
+  const fm = frontmatter(text, dir);
   if (!fm) {
     errors.push(at("SKILL.md has no closed YAML frontmatter"));
     continue;
