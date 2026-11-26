@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "preserve",
+    "lib": ["ES2020", "DOM"],
+    "jsx": "react",
+    "jsxFactory": "ReactRuntime.createElement",
+    "jsxFragmentFactory": "ReactRuntime.Fragment",
+    "strict": false,
+    "noEmitOnError": true,
+    "skipLibCheck": true,
+    "sourceMap": false,
+    "types": ["react"],
+    "outDir": "dist/.build",
+    "rootDir": "src"
+  },
+  "files": [
+    "aipp-plugin.d.ts",
+    "src/main.ts"
+  ]
+}

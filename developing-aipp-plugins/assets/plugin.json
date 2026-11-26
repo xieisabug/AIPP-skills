@@ -1,0 +1,34 @@
+{
+  "id": "my-plugin",
+  "code": "my-plugin",
+  "name": "我的插件",
+  "version": "0.1.0",
+  "description": "一句话说明插件做什么。",
+  "author": "your-name",
+  "minAippVersion": "1.6.6",
+  "entry": "dist/main.js",
+  "runtime": {
+    "type": "js",
+    "entry": "dist/main.js"
+  },
+  "pluginTypes": ["interfaceType"],
+  "permissions": [],
+  "contributions": {
+    "views": [
+      {
+        "id": "my-plugin-settings",
+        "location": "config.plugin-center",
+        "title": "我的插件",
+        "description": "插件设置"
+      }
+    ],
+    "actions": [
+      {
+        "id": "my-plugin-action",
+        "location": "conversation.title-actions",
+        "title": "我的操作",
+        "order": 100
+      }
+    ]
+  }
+}
